@@ -1,0 +1,35 @@
+
+name: Build ANTIVIRUS ULTIMATE MOBILE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP project
+        run: |
+          mkdir -p extracted
+          unzip -o ANTIVIRUS_ULTIMATE_MOBILE_V1.zip -d extracted
+
+      - name: Build Android APK
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          workdir: extracted/ANTIVIRUS_ULTIMATE_MOBILE_V1
+          buildozer_version: stable
+          command: buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANTIVIRUS-ULTIMATE-MOBILE-APK
+          path: ${{ steps.buildozer.outputs.filename }}
